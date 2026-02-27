@@ -274,5 +274,6 @@ def test_ipToNodeId_all(mock_platform_system, caplog, iface_with_nodes):
     with caplog.at_level(logging.DEBUG):
         with patch("socket.socket"):
             tun = Tunnel(iface)
-            nodeid = tun._ipToNodeId(b"\x00\x00\xff\xff")
+            # Send the broadcast IP of the default subnet 10.115.0.0/16
+            nodeid = tun._ipToNodeId(b"\x0a\x73\xff\xff")
             assert nodeid == "^all"

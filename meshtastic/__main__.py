@@ -1070,10 +1070,17 @@ def onConnected(interface):
             if interface.noProto:
                 logger.warning(f"Not starting Tunnel - disabled by noProto")
             else:
+                tunnel_kwargs = {}
                 if args.tunnel_net:
-                    tunnel.Tunnel(interface, subnet=args.tunnel_net)
-                else:
-                    tunnel.Tunnel(interface)
+                    tunnel_kwargs["subnet"] = args.tunnel_net
+                if args.tunnel_ch is not None:
+                    tunnel_kwargs["channelIndex"] = args.tunnel_ch
+                if getattr(args, "tunnel_no_tun", False):
+                    tunnel_kwargs["no_tun"] = args.tunnel_no_tun
+                if getattr(args, "tunnel_announce", False):
+                    tunnel_kwargs["announce"] = args.tunnel_announce
+                    
+                tunnel.Tunnel(interface, **tunnel_kwargs)
 
         if args.ack or (args.dest != BROADCAST_ADDR and waitForAckNak):
             print(
@@ -2185,6 +2192,24 @@ def initParser():
             dest="tunnel_net",
             help="Sets the local-end subnet address for the TUN IP bridge. (ex: 10.115' which is the default)",
             default=None,
+        )
+        tunnelArgs.add_argument(
+            "--tunnel-ch",
+            action="store",
+            type=int,
+            dest="tunnel_ch",
+            help="Set the channel index to host the TUN IP bridge on (default is 0).",
+            default=0,
+        )
+        tunnelArgs.add_argument(
+            "--tunnel-no-tun",
+            action="store_true",
+            help="Do not create the TUN networking device. Useful for debugging IP_TUNNEL_APP packets on a second radio.",
+        )
+        tunnelArgs.add_argument(
+            "--tunnel-announce",
+            action="store_true",
+            help="Announce the tunnel's IP address on the mesh when starting.",
         )
 
     parser.set_defaults(deprecated=None)
